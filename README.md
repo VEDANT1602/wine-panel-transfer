@@ -1,42 +1,47 @@
 # Can a red-wine model score white wines?
 
-When I train on red Vinho Verde, the model misses the tasting panel's red-wine score by about half a point on average. Give that same model a white wine and its error rises to 0.640 points. On those white wines, simply predicting the median score from the red training set does slightly better (0.633). The reverse trip is harder still.
+A red-trained ridge regression predicted white-wine tasting scores with a mean absolute error of 0.607 points. Guessing the median scored 0.633. A random forest that beat ridge on reds lost that advantage on whites: its error rose to 0.640. Which model to reuse depends on which wine comes through the door.
 
-I wanted to know how much a model learns about wine chemistry that carries across styles. The UCI records are useful for this question because the red and white files share the same eleven lab measurements and scoring scale. Each reference score is the median of at least three expert ratings. The model sees acidity, density, alcohol and the other measurements. It gets no tasting notes. [Dataset and variable definitions](https://doi.org/10.24432/C56S3T)
+![Mean absolute error by training and test style. Ridge is the only red-trained model that beats the median on white wines. All three white-trained models miss the median on reds.](results/style-transfer.png)
 
-## The comparison I would use before reusing the model
+## A model can rank wines and still miss the score
 
-For each held-out wine, I ask two forests for a score. One learned from wines of the same style. The other saw only the opposite style. Both forests got the same number of training profiles. Errors are in panel-score points on a 0–10 scale. Lower is better.
+The hardest case was white-trained ridge on reds. It ordered them reasonably well (Spearman correlation 0.536) but scored them 0.818 points too low on average. I'd consider that a different failure from getting the order wrong. For a tasting shortlist I'd look at rank. To quote a score on the panel's 0–10 scale, I'd want scored examples from the target style first.
 
-| Held-out style | Test profiles | Same-style forest | Other-style forest | Other-style training median | Extra error from switching styles |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Red | 1,357 | 0.497 | 0.783 | 0.672 | +0.286 |
-| White | 3,959 | 0.563 | 0.640 | 0.633 | +0.077 |
+Each cell below is mean absolute error in panel points, averaged once per held-out chemistry profile. The two median baselines learned the same constant across these folds.
 
-The white-trained model on red wines is the result that would change my decision. A forest trained on white wines adds 0.111 points of error over the median from that same training set when both are tested on reds. I would collect scored examples from the target style before using either model there. The gap on white wines between the transferred forest and the median is just 0.007 points.
+| Training → test style | Training median | Ridge | Random forest | Gradient boosting |
+| --- | ---: | ---: | ---: | ---: |
+| Red → red | 0.672 | 0.513 | 0.497 | 0.508 |
+| White → red | 0.672 | 0.914 | 0.783 | 0.738 |
+| White → white | 0.633 | 0.580 | 0.563 | 0.575 |
+| Red → white | 0.633 | 0.607 | 0.640 | 0.643 |
 
-## Which bottles count twice?
+There is a shift the lab could spot before any tasting scores came back. Median residual sugar was 2.2 g/L in reds and 4.7 g/L in whites. In 1,279 of 3,959 white profiles, at least one measurement fell outside the observed red range. That helps decide what to monitor. It doesn't identify what caused any individual prediction error. [Measurements, signed errors and ranks](results/transfer.json)
 
-The archive has 1,599 red and 4,898 white records. Some rows repeat all eleven measurements. A row-level split could put the same chemistry vector on both sides. I counted each distinct profile once within its style. All the repeated profiles within a style had identical labels. Two profiles also appeared in both styles, so I excluded them from both. These are matches on recorded measurements. The source has no bottle IDs to establish whether two rows describe the same physical bottle.
+## What went into the comparison
 
-I assigned each style's profiles to five balanced folds by hashing their chemistry and taking every fifth profile in hash order. In each round, both models train on 1,085 or 1,086 profiles. A second deterministic hash selects the white training subset without looking at test labels. Each forest has 96 trees, with at least four training profiles per leaf. The baseline predicts the training-set median, which minimizes absolute error among constant predictions. Each eligible profile contributes one held-out prediction from each training style.
+The Portuguese Vinho Verde archive has 1,599 red and 4,898 white records. Its score is the median of at least three expert ratings. Exact matches on all eleven measurements were counted once per style. None disagreed on the score within a style. Two profiles occurred in both files and were excluded from both, leaving 1,357 red and 3,959 white. There are no bottle, winery or taster IDs for a stricter split. [UCI data record](https://doi.org/10.24432/C56S3T)
 
-Across 2,000 paired bootstrap draws of test profiles, the 95% interval for the extra error from transferring the forest was +0.257 to +0.315 on red and +0.065 to +0.089 on white. These intervals describe the test profiles with the fitted models held fixed. Different training samples or a new tasting panel could give different results. Both styles came from Portuguese Vinho Verde. Winery, vintage and individual taster identifiers are unavailable, so this experiment cannot isolate those effects. [Full-precision results](results/transfer.json)
+Each profile appears in one of five test folds. I kept the original hash-based fold assignment so the first forest result can be reproduced after adding models. Each fold gives both styles an equal training budget of 1,085 or 1,086 unique profiles. Ridge's scaler sees only its training fold. The forest has 96 trees and a minimum leaf size of four. Boosting uses 80 depth-two trees. These settings are fixed. The JSON also includes paired bootstrap intervals for the forest's transfer penalty, conditional on the fitted forests. A new panel or vintage needs its own check.
 
-## Run it on a CPU
+## Run the benchmark or score a batch
 
-From the repository root with Python 3.11, install the pinned dependencies in a virtual environment. The dataset is included, so both commands after installation run offline.
+Use Python 3.11 in a virtual environment. Everything after dependency installation runs on a local CPU.
 
-```sh
+~~~sh
 python -m pip install -r requirements.lock
 python wine_transfer.py --output results/transfer.json
+python score_batch.py examples/white-assays.csv --source red --method ridge
 python -m unittest -v
-```
+~~~
 
-Omit `--output` to print the report to the terminal. The test suite reruns the full experiment and checks the saved results, the split rules and the data checksum.
+The batch command fits the chosen model on all eligible profiles of its source style, then prints JSON. Supply a comma-separated CSV with the eleven named columns in the example. Extra columns, duplicate headers and invalid measurements fail validation. Each output row has an estimated panel score. The batch summary counts how often a measurement falls beyond the training minimum or maximum and beyond the middle 90%. Those counts need no tasting labels. The example contains white data rows 1, 2, 3 and 188 from UCI with their labels removed. The first wine has 20.7 g/L residual sugar, above the red training maximum of 15.5.
 
-## Sources
+To redraw the figure, install `matplotlib==3.7.3` and run `python plot_results.py`.
 
-The wine-quality project in shsarv's collection was the starting point for the topic. I kept the tasting-score question and changed the experiment to test transfer between styles. [Reference project](https://github.com/shsarv/Machine-Learning-Projects/tree/main/Wine%20Quality%20prediction)
+## Sources and implementation
 
-Paulo Cortez, A. Cerdeira, F. Almeida, T. Matos and J. Reis released the Wine Quality dataset in 2009. The unmodified UCI ZIP is included under CC BY 4.0. The script verifies SHA-256 `3ed56667f4b828242bd732d7d1dd7f2861e54432239d7fa63877014cbb0304d4` before reading either CSV. [UCI download](https://archive.ics.uci.edu/static/public/186/wine%2Bquality.zip) · [Data license](https://creativecommons.org/licenses/by/4.0/) · [Original study](https://doi.org/10.1016/j.dss.2009.05.016)
+Cortez, Cerdeira, Almeida, Matos and Reis released the Wine Quality dataset in 2009. The archive in `data/` is unmodified and distributed under CC BY 4.0. The loader checks its SHA-256 digest against the recorded source before reading the CSVs. [UCI download](https://archive.ics.uci.edu/static/public/186/wine%2Bquality.zip) · [Data license](https://creativecommons.org/licenses/by/4.0/) · [Original study](https://doi.org/10.1016/j.dss.2009.05.016)
+
+The topic came from shsarv's wine-quality project. OpenAI Codex assisted with the implementation, tests and write-up for this separate transfer study. [Reference project](https://github.com/shsarv/Machine-Learning-Projects/tree/main/Wine%20Quality%20prediction)
