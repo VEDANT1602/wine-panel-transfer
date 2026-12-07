@@ -13,7 +13,12 @@ from collections import defaultdict
 from pathlib import Path
 
 import numpy as np
-from sklearn.ensemble import RandomForestRegressor
+from scipy.stats import spearmanr
+from sklearn.dummy import DummyRegressor
+from sklearn.ensemble import GradientBoostingRegressor, RandomForestRegressor
+from sklearn.linear_model import Ridge
+from sklearn.pipeline import make_pipeline
+from sklearn.preprocessing import StandardScaler
 
 
 ROOT = Path(__file__).resolve().parent
@@ -26,6 +31,7 @@ FEATURES = (
     "pH", "sulphates", "alcohol",
 )
 FOLDS = 5
+METHODS = ("median", "ridge", "forest", "boost")
 
 
 def load_records(path):
@@ -73,8 +79,64 @@ def partition(profiles):
     return [ordered[index::FOLDS] for index in range(FOLDS)]
 
 
-def summarize(errors):
-    return {name: round(float(np.mean(values)), 6) for name, values in errors.items()}
+def fit_model(method, features, scores, seed):
+    if method == "ridge":
+        model = make_pipeline(StandardScaler(), Ridge(alpha=1.0))
+    elif method == "forest":
+        model = RandomForestRegressor(n_estimators=96, min_samples_leaf=4,
+                                      random_state=seed, n_jobs=1)
+    elif method == "boost":
+        model = GradientBoostingRegressor(n_estimators=80, max_depth=2,
+                                          learning_rate=0.05, random_state=seed)
+    elif method == "median":
+        model = DummyRegressor(strategy="median")
+    else:
+        raise ValueError(f"Unknown method {method!r}")
+    return model.fit(features, scores)
+
+
+def score_predictions(actual, predicted):
+    residuals = np.asarray(predicted) - actual
+    rank_r = None
+    if np.ptp(predicted) > 0 and np.ptp(actual) > 0:
+        rank_r = round(float(spearmanr(actual, predicted).statistic), 6)
+    return {
+        "mae": round(float(np.mean(np.abs(residuals))), 6),
+        "signed_error": round(float(np.mean(residuals)), 6),
+        "spearman": rank_r,
+    }
+
+
+def chemistry_shift(reference, batch):
+    """Compare two unlabeled groups using marginal feature ranges."""
+    source = np.asarray(reference, dtype=float)
+    sample = np.asarray(batch, dtype=float)
+    low, p05, q1, middle, q3, p95, high = np.percentile(
+        source, [0, 5, 25, 50, 75, 95, 100], axis=0
+    )
+    outside = (sample < low) | (sample > high)
+    outside_center = (sample < p05) | (sample > p95)
+    sample_medians = np.median(sample, axis=0)
+    by_feature = {}
+    for i, name in enumerate(FEATURES):
+        iqr = q3[i] - q1[i]
+        by_feature[name] = {
+            "reference_min": float(low[i]),
+            "reference_max": float(high[i]),
+            "reference_median": float(middle[i]),
+            "batch_median": float(sample_medians[i]),
+            "median_difference_in_reference_iqrs": (
+                round(float((sample_medians[i] - middle[i]) / iqr), 4) if iqr > 0 else None
+            ),
+            "rows_outside_reference_range": int(outside[:, i].sum()),
+            "rows_outside_reference_middle_90pct": int(outside_center[:, i].sum()),
+        }
+    return {
+        "reference_profiles": len(reference),
+        "batch_profiles": len(batch),
+        "profiles_outside_any_reference_range": int(outside.any(axis=1).sum()),
+        "by_feature": by_feature,
+    }
 
 
 def paired_gap(within, transfer, seed=417):
@@ -96,7 +158,7 @@ def run(path=DATA):
     profiles, counts, shared = prepare_profiles(load_records(path))
     folds = {style: partition(profiles[style]) for style in STYLES}
     budgets = []
-    errors = {target: {} for target in STYLES}
+    predictions = {target: defaultdict(list) for target in STYLES}
     for fold in range(FOLDS):
         train = {
             style: [item for index, part in enumerate(folds[style]) if index != fold for item in part]
@@ -108,23 +170,23 @@ def run(path=DATA):
             ordered = sorted(train[source], key=lambda profile: digest(profile, f"train-{fold}"))
             selected = ordered[:budget]
             scores = [profiles[source][profile] for profile in selected]
-            median = float(np.median(scores))
-            forest = RandomForestRegressor(n_estimators=96, min_samples_leaf=4,
-                                           random_state=81 + fold, n_jobs=1)
-            forest.fit(selected, scores)
-            for target in STYLES:
-                held_out = folds[target][fold]
-                observed = np.array([profiles[target][key] for key in held_out])
-                for method, prediction in (("forest", forest.predict(held_out)), ("median", median)):
-                    name = f"{source}_{method}"
-                    errors[target].setdefault(name, []).extend(np.abs(prediction - observed))
+            for method in METHODS:
+                model = fit_model(method, selected, scores, seed=81 + fold)
+                for target in STYLES:
+                    predictions[target][f"{source}_{method}"].extend(model.predict(folds[target][fold]))
     results = {}
     for target in STYLES:
         other = next(style for style in STYLES if style != target)
+        actual = np.array([profiles[target][key] for part in folds[target] for key in part])
+        metrics = {name: score_predictions(actual, pred) for name, pred in predictions[target].items()}
+        within = np.abs(actual - predictions[target][f"{target}_forest"])
+        transfer = np.abs(actual - predictions[target][f"{other}_forest"])
         results[target] = {
             "test_profiles": len(profiles[target]),
-            "mae_by_training_style_and_method": summarize(errors[target]),
-            **paired_gap(errors[target][f"{target}_forest"], errors[target][f"{other}_forest"]),
+            "mae_by_training_style_and_method": {name: values["mae"] for name, values in metrics.items()},
+            "metrics": metrics,
+            **paired_gap(within, transfer),
+            "chemistry_against_other_style": chemistry_shift(list(profiles[other]), list(profiles[target])),
         }
     return {
         "data_sha256": SOURCE_SHA256,

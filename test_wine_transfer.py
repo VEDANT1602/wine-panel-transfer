@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 
 from wine_transfer import DATA, FOLDS, ROOT, SOURCE_SHA256, load_records
-from wine_transfer import paired_gap, partition, prepare_profiles, run
+from wine_transfer import chemistry_shift, paired_gap, partition, prepare_profiles, run, score_predictions
 
 
 def profile(value):
@@ -42,6 +42,18 @@ class SplitTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "checksum"):
                 load_records(path)
 
+    def test_offset_changes_scores_but_preserves_ranking(self):
+        self.assertEqual(score_predictions([3, 5, 8], [4, 6, 9]),
+                         {"mae": 1.0, "signed_error": 1.0, "spearman": 1.0})
+        self.assertIsNone(score_predictions([3, 5, 8], [6, 6, 6])["spearman"])
+
+    def test_drift_counts_inputs_and_handles_constant_features(self):
+        compared = chemistry_shift([profile(1), profile(1)], [profile(1), profile(2)])
+        self.assertEqual(compared["profiles_outside_any_reference_range"], 1)
+        feature = compared["by_feature"]["alcohol"]
+        self.assertEqual(feature["rows_outside_reference_range"], 1)
+        self.assertIsNone(feature["median_difference_in_reference_iqrs"])
+
 
 class BenchmarkTests(unittest.TestCase):
     def test_official_data_and_population(self):
@@ -65,6 +77,13 @@ class BenchmarkTests(unittest.TestCase):
             self.assertEqual(target["test_profiles"], reference["test_profiles"])
             for model, error in target["mae_by_training_style_and_method"].items():
                 self.assertAlmostEqual(error, reference["mae_by_training_style_and_method"][model], places=5)
+                for metric, value in target["metrics"][model].items():
+                    expected_value = reference["metrics"][model][metric]
+                    if expected_value is None:
+                        self.assertIsNone(value)
+                    else:
+                        self.assertAlmostEqual(value, expected_value, places=5)
+            self.assertEqual(target["chemistry_against_other_style"], reference["chemistry_against_other_style"])
             self.assertAlmostEqual(target["transfer_minus_within_mae"],
                                    reference["transfer_minus_within_mae"], places=5)
             for actual_bound, expected_bound in zip(target["paired_profile_bootstrap_95pct"],

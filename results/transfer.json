@@ -27,30 +27,334 @@
     "red": {
       "test_profiles": 1357,
       "mae_by_training_style_and_method": {
-        "red_forest": 0.497257,
         "red_median": 0.672071,
+        "red_ridge": 0.51254,
+        "red_forest": 0.497257,
+        "red_boost": 0.508465,
+        "white_median": 0.672071,
+        "white_ridge": 0.913711,
         "white_forest": 0.783484,
-        "white_median": 0.672071
+        "white_boost": 0.738348
+      },
+      "metrics": {
+        "red_median": {
+          "mae": 0.672071,
+          "signed_error": 0.377303,
+          "spearman": null
+        },
+        "red_ridge": {
+          "mae": 0.51254,
+          "signed_error": 0.003162,
+          "spearman": 0.590953
+        },
+        "red_forest": {
+          "mae": 0.497257,
+          "signed_error": 0.010956,
+          "spearman": 0.617649
+        },
+        "red_boost": {
+          "mae": 0.508465,
+          "signed_error": 0.003774,
+          "spearman": 0.601384
+        },
+        "white_median": {
+          "mae": 0.672071,
+          "signed_error": 0.377303,
+          "spearman": null
+        },
+        "white_ridge": {
+          "mae": 0.913711,
+          "signed_error": -0.817992,
+          "spearman": 0.536326
+        },
+        "white_forest": {
+          "mae": 0.783484,
+          "signed_error": -0.600408,
+          "spearman": 0.393202
+        },
+        "white_boost": {
+          "mae": 0.738348,
+          "signed_error": -0.536266,
+          "spearman": 0.340334
+        }
       },
       "transfer_minus_within_mae": 0.286227,
       "paired_profile_bootstrap_95pct": [
         0.257014,
         0.315086
-      ]
+      ],
+      "chemistry_against_other_style": {
+        "reference_profiles": 3959,
+        "batch_profiles": 1357,
+        "profiles_outside_any_reference_range": 76,
+        "by_feature": {
+          "fixed acidity": {
+            "reference_min": 3.8,
+            "reference_max": 14.2,
+            "reference_median": 6.8,
+            "batch_median": 7.9,
+            "median_difference_in_reference_iqrs": 1.1,
+            "rows_outside_reference_range": 6,
+            "rows_outside_reference_middle_90pct": 567
+          },
+          "volatile acidity": {
+            "reference_min": 0.08,
+            "reference_max": 1.1,
+            "reference_median": 0.26,
+            "batch_median": 0.52,
+            "median_difference_in_reference_iqrs": 2.1667,
+            "rows_outside_reference_range": 8,
+            "rows_outside_reference_middle_90pct": 816
+          },
+          "citric acid": {
+            "reference_min": 0.0,
+            "reference_max": 1.66,
+            "reference_median": 0.32,
+            "batch_median": 0.26,
+            "median_difference_in_reference_iqrs": -0.5,
+            "rows_outside_reference_range": 0,
+            "rows_outside_reference_middle_90pct": 594
+          },
+          "residual sugar": {
+            "reference_min": 0.6,
+            "reference_max": 65.8,
+            "reference_median": 4.7,
+            "batch_median": 2.2,
+            "median_difference_in_reference_iqrs": -0.3425,
+            "rows_outside_reference_range": 0,
+            "rows_outside_reference_middle_90pct": 3
+          },
+          "chlorides": {
+            "reference_min": 0.009,
+            "reference_max": 0.346,
+            "reference_median": 0.042,
+            "batch_median": 0.079,
+            "median_difference_in_reference_iqrs": 2.5517,
+            "rows_outside_reference_range": 17,
+            "rows_outside_reference_middle_90pct": 1027
+          },
+          "free sulfur dioxide": {
+            "reference_min": 2.0,
+            "reference_max": 289.0,
+            "reference_median": 33.0,
+            "batch_median": 14.0,
+            "median_difference_in_reference_iqrs": -0.8636,
+            "rows_outside_reference_range": 2,
+            "rows_outside_reference_middle_90pct": 517
+          },
+          "total sulfur dioxide": {
+            "reference_min": 9.0,
+            "reference_max": 440.0,
+            "reference_median": 133.0,
+            "batch_median": 38.0,
+            "median_difference_in_reference_iqrs": -1.5833,
+            "rows_outside_reference_range": 17,
+            "rows_outside_reference_middle_90pct": 1106
+          },
+          "density": {
+            "reference_min": 0.98711,
+            "reference_max": 1.03898,
+            "reference_median": 0.9935,
+            "batch_median": 0.9967,
+            "median_difference_in_reference_iqrs": 0.7824,
+            "rows_outside_reference_range": 0,
+            "rows_outside_reference_middle_90pct": 177
+          },
+          "pH": {
+            "reference_min": 2.72,
+            "reference_max": 3.82,
+            "reference_median": 3.18,
+            "batch_median": 3.31,
+            "median_difference_in_reference_iqrs": 0.65,
+            "rows_outside_reference_range": 5,
+            "rows_outside_reference_middle_90pct": 213
+          },
+          "sulphates": {
+            "reference_min": 0.22,
+            "reference_max": 1.08,
+            "reference_median": 0.48,
+            "batch_median": 0.62,
+            "median_difference_in_reference_iqrs": 1.0,
+            "rows_outside_reference_range": 34,
+            "rows_outside_reference_middle_90pct": 391
+          },
+          "alcohol": {
+            "reference_min": 8.0,
+            "reference_max": 14.2,
+            "reference_median": 10.4,
+            "batch_median": 10.2,
+            "median_difference_in_reference_iqrs": -0.1053,
+            "rows_outside_reference_range": 1,
+            "rows_outside_reference_middle_90pct": 42
+          }
+        }
+      }
     },
     "white": {
       "test_profiles": 3959,
       "mae_by_training_style_and_method": {
-        "red_forest": 0.639603,
         "red_median": 0.632736,
+        "red_ridge": 0.606734,
+        "red_forest": 0.639603,
+        "red_boost": 0.642526,
+        "white_median": 0.632736,
+        "white_ridge": 0.579773,
         "white_forest": 0.562771,
-        "white_median": 0.632736
+        "white_boost": 0.574631
+      },
+      "metrics": {
+        "red_median": {
+          "mae": 0.632736,
+          "signed_error": 0.145239,
+          "spearman": null
+        },
+        "red_ridge": {
+          "mae": 0.606734,
+          "signed_error": -0.094157,
+          "spearman": 0.508693
+        },
+        "red_forest": {
+          "mae": 0.639603,
+          "signed_error": -0.211931,
+          "spearman": 0.477743
+        },
+        "red_boost": {
+          "mae": 0.642526,
+          "signed_error": -0.172702,
+          "spearman": 0.469183
+        },
+        "white_median": {
+          "mae": 0.632736,
+          "signed_error": 0.145239,
+          "spearman": null
+        },
+        "white_ridge": {
+          "mae": 0.579773,
+          "signed_error": -0.008953,
+          "spearman": 0.565704
+        },
+        "white_forest": {
+          "mae": 0.562771,
+          "signed_error": 0.004934,
+          "spearman": 0.59548
+        },
+        "white_boost": {
+          "mae": 0.574631,
+          "signed_error": -0.004786,
+          "spearman": 0.5855
+        }
       },
       "transfer_minus_within_mae": 0.076831,
       "paired_profile_bootstrap_95pct": [
         0.0648,
         0.088669
-      ]
+      ],
+      "chemistry_against_other_style": {
+        "reference_profiles": 1357,
+        "batch_profiles": 3959,
+        "profiles_outside_any_reference_range": 1279,
+        "by_feature": {
+          "fixed acidity": {
+            "reference_min": 4.6,
+            "reference_max": 15.9,
+            "reference_median": 7.9,
+            "batch_median": 6.8,
+            "median_difference_in_reference_iqrs": -0.5238,
+            "rows_outside_reference_range": 8,
+            "rows_outside_reference_middle_90pct": 659
+          },
+          "volatile acidity": {
+            "reference_min": 0.12,
+            "reference_max": 1.58,
+            "reference_median": 0.52,
+            "batch_median": 0.26,
+            "median_difference_in_reference_iqrs": -1.04,
+            "rows_outside_reference_range": 26,
+            "rows_outside_reference_middle_90pct": 2017
+          },
+          "citric acid": {
+            "reference_min": 0.0,
+            "reference_max": 1.0,
+            "reference_median": 0.26,
+            "batch_median": 0.32,
+            "median_difference_in_reference_iqrs": 0.1765,
+            "rows_outside_reference_range": 2,
+            "rows_outside_reference_middle_90pct": 117
+          },
+          "residual sugar": {
+            "reference_min": 0.9,
+            "reference_max": 15.5,
+            "reference_median": 2.2,
+            "batch_median": 4.7,
+            "median_difference_in_reference_iqrs": 3.5714,
+            "rows_outside_reference_range": 209,
+            "rows_outside_reference_middle_90pct": 2814
+          },
+          "chlorides": {
+            "reference_min": 0.034,
+            "reference_max": 0.611,
+            "reference_median": 0.079,
+            "batch_median": 0.042,
+            "median_difference_in_reference_iqrs": -1.7619,
+            "rows_outside_reference_range": 746,
+            "rows_outside_reference_middle_90pct": 3378
+          },
+          "free sulfur dioxide": {
+            "reference_min": 1.0,
+            "reference_max": 72.0,
+            "reference_median": 14.0,
+            "batch_median": 33.0,
+            "median_difference_in_reference_iqrs": 1.3571,
+            "rows_outside_reference_range": 74,
+            "rows_outside_reference_middle_90pct": 1743
+          },
+          "total sulfur dioxide": {
+            "reference_min": 6.0,
+            "reference_max": 289.0,
+            "reference_median": 38.0,
+            "batch_median": 133.0,
+            "median_difference_in_reference_iqrs": 2.3171,
+            "rows_outside_reference_range": 7,
+            "rows_outside_reference_middle_90pct": 2707
+          },
+          "density": {
+            "reference_min": 0.99007,
+            "reference_max": 1.00369,
+            "reference_median": 0.9967,
+            "batch_median": 0.9935,
+            "median_difference_in_reference_iqrs": -1.4414,
+            "rows_outside_reference_range": 341,
+            "rows_outside_reference_middle_90pct": 2078
+          },
+          "pH": {
+            "reference_min": 2.74,
+            "reference_max": 4.01,
+            "reference_median": 3.31,
+            "batch_median": 3.18,
+            "median_difference_in_reference_iqrs": -0.6842,
+            "rows_outside_reference_range": 1,
+            "rows_outside_reference_middle_90pct": 717
+          },
+          "sulphates": {
+            "reference_min": 0.33,
+            "reference_max": 2.0,
+            "reference_median": 0.62,
+            "batch_median": 0.48,
+            "median_difference_in_reference_iqrs": -0.7778,
+            "rows_outside_reference_range": 142,
+            "rows_outside_reference_middle_90pct": 1840
+          },
+          "alcohol": {
+            "reference_min": 8.4,
+            "reference_max": 14.9,
+            "reference_median": 10.2,
+            "batch_median": 10.4,
+            "median_difference_in_reference_iqrs": 0.125,
+            "rows_outside_reference_range": 2,
+            "rows_outside_reference_middle_90pct": 727
+          }
+        }
+      }
     }
   }
 }
