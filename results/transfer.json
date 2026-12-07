@@ -1,0 +1,56 @@
+{
+  "data_sha256": "3ed56667f4b828242bd732d7d1dd7f2861e54432239d7fa63877014cbb0304d4",
+  "profiles": {
+    "red": {
+      "source_rows": 1599,
+      "unique_chemistry_profiles": 1359,
+      "profiles_with_conflicting_scores": 0,
+      "eligible_profiles": 1357
+    },
+    "white": {
+      "source_rows": 4898,
+      "unique_chemistry_profiles": 3961,
+      "profiles_with_conflicting_scores": 0,
+      "eligible_profiles": 3959
+    }
+  },
+  "shared_profiles_excluded_from_both_styles": 2,
+  "training_profiles_per_style_by_fold": [
+    1085,
+    1085,
+    1086,
+    1086,
+    1086
+  ],
+  "folds": 5,
+  "target_style": {
+    "red": {
+      "test_profiles": 1357,
+      "mae_by_training_style_and_method": {
+        "red_forest": 0.497257,
+        "red_median": 0.672071,
+        "white_forest": 0.783484,
+        "white_median": 0.672071
+      },
+      "transfer_minus_within_mae": 0.286227,
+      "paired_profile_bootstrap_95pct": [
+        0.257014,
+        0.315086
+      ]
+    },
+    "white": {
+      "test_profiles": 3959,
+      "mae_by_training_style_and_method": {
+        "red_forest": 0.639603,
+        "red_median": 0.632736,
+        "white_forest": 0.562771,
+        "white_median": 0.632736
+      },
+      "transfer_minus_within_mae": 0.076831,
+      "paired_profile_bootstrap_95pct": [
+        0.0648,
+        0.088669
+      ]
+    }
+  }
+}
