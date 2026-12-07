@@ -4,6 +4,8 @@ A red-trained ridge regression predicted white-wine tasting scores with a mean a
 
 ![Mean absolute error by training and test style. Ridge is the only red-trained model that beats the median on white wines. All three white-trained models miss the median on reds.](results/style-transfer.png)
 
+[Transfer results](#a-model-can-rank-wines-and-still-miss-the-score) · [Run the benchmark](#run-the-benchmark-or-score-a-batch) · [Authorship and tools used](#authorship-and-tools-used)
+
 ## A model can rank wines and still miss the score
 
 The hardest case was white-trained ridge on reds. It ordered them reasonably well (Spearman correlation 0.536) but scored them 0.818 points too low on average. I'd consider that a different failure from getting the order wrong. For a tasting shortlist I'd look at rank. To quote a score on the panel's 0–10 scale, I'd want scored examples from the target style first.
@@ -40,8 +42,12 @@ The batch command fits the chosen model on all eligible profiles of its source s
 
 To redraw the figure, install `matplotlib==3.7.3` and run `python plot_results.py`.
 
-## Sources and implementation
+## Sources
 
 Cortez, Cerdeira, Almeida, Matos and Reis released the Wine Quality dataset in 2009. The archive in `data/` is unmodified and distributed under CC BY 4.0. The loader checks its SHA-256 digest against the recorded source before reading the CSVs. [UCI download](https://archive.ics.uci.edu/static/public/186/wine%2Bquality.zip) · [Data license](https://creativecommons.org/licenses/by/4.0/) · [Original study](https://doi.org/10.1016/j.dss.2009.05.016)
 
-The topic came from shsarv's wine-quality project. Vedant Thaker directed and reviewed this study, with software assistance on implementation, tests and editing. [Reference project](https://github.com/shsarv/Machine-Learning-Projects/tree/main/Wine%20Quality%20prediction)
+The topic came from shsarv's wine-quality project. [Reference project](https://github.com/shsarv/Machine-Learning-Projects/tree/main/Wine%20Quality%20prediction)
+
+## Authorship and tools used
+
+Vedant Thaker is the sole author of this wine-panel transfer study. He directed and reviewed the work. He used generative AI tools to help write and run the benchmark and its tests, and to draft and revise the documentation.
