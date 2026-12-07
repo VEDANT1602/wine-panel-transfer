@@ -44,4 +44,4 @@ To redraw the figure, install `matplotlib==3.7.3` and run `python plot_results.p
 
 Cortez, Cerdeira, Almeida, Matos and Reis released the Wine Quality dataset in 2009. The archive in `data/` is unmodified and distributed under CC BY 4.0. The loader checks its SHA-256 digest against the recorded source before reading the CSVs. [UCI download](https://archive.ics.uci.edu/static/public/186/wine%2Bquality.zip) · [Data license](https://creativecommons.org/licenses/by/4.0/) · [Original study](https://doi.org/10.1016/j.dss.2009.05.016)
 
-The topic came from shsarv's wine-quality project. OpenAI Codex assisted with the implementation, tests and write-up for this separate transfer study. [Reference project](https://github.com/shsarv/Machine-Learning-Projects/tree/main/Wine%20Quality%20prediction)
+The topic came from shsarv's wine-quality project. Vedant Thaker directed and reviewed this study, with software assistance on implementation, tests and editing. [Reference project](https://github.com/shsarv/Machine-Learning-Projects/tree/main/Wine%20Quality%20prediction)
